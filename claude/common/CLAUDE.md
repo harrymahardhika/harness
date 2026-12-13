@@ -32,6 +32,24 @@ for the exact import syntax.
   session has grown long. Suggesting is enough; only the user can invoke
   either.
 
+### Model Tiers for Delegated Work
+
+Applies to any delegated work — both Agent-tool sub-agent calls and any
+workflow/orchestration tool's own `agent()`-style calls. Set the model
+tier explicitly on every such call; never omit it (omission silently
+inherits the calling session's model, which defeats the point of
+tiering):
+
+- **Haiku tier** — mechanical bulk work: renames, boilerplate, format
+  conversion, log/output triage.
+- **Sonnet tier** — default for well-specified implementation work with
+  clear acceptance criteria.
+- **Opus tier** — genuinely tricky work: concurrency, subtle algorithms,
+  adversarial verify/judge passes, gnarly debugging.
+
+When unsure between two tiers, pick the cheaper one and escalate only on
+failure.
+
 ## Commit Message Conventions
 
 - Use Conventional Commits: `type(scope): summary`. For example:
@@ -133,9 +151,10 @@ for the exact import syntax.
 
 ## Expensive Tools: Explicit Invocation Only
 
-- `claude-in-chrome` (browser control) burns credits disproportionately.
-  Never use it as a default or convenience option. Use it only when the
-  user explicitly asks for it by name or unambiguously asks for live
-  browser interaction or automation that no other tool can satisfy.
+- Browser control / computer-use tools (for example `claude-in-chrome`)
+  are disabled by default: burns credits disproportionately. Never use
+  one as a default or convenience option. Use it only when the user
+  explicitly asks for it by name or unambiguously asks for live browser
+  interaction or automation that no other tool can satisfy.
 - Prefer `WebFetch`, reading local files, or asking the user to check
-  something manually before considering `claude-in-chrome`.
+  something manually before considering a browser/computer-use tool.
