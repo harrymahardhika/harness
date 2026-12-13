@@ -10,6 +10,9 @@
 #   - `migrate:fresh` / `migrate:reset` / `db:wipe` when the invoking
 #     project's .env has APP_ENV set to anything other than local/testing
 #     (or has no .env at all, which we treat as "unknown => not local").
+#   - `git reset --hard`
+#   - `git push --force` / `--force-with-lease` / `-f` (any remote/branch)
+#   - `git commit --amend`
 
 set -euo pipefail
 
@@ -57,6 +60,21 @@ if grep -qE '\b(artisan\s+migrate:(fresh|reset)|artisan\s+db:wipe)\b' <<<"$comma
   if [[ "$app_env" != "local" && "$app_env" != "testing" ]]; then
     deny "Blocked: '$command' targets APP_ENV='${app_env:-<unknown, no .env found>}', not local/testing. Confirm with the user before running a destructive migration."
   fi
+fi
+
+# --- git reset --hard ---
+if grep -qE '\bgit\b[^|;&]*\breset\b[^|;&]*--hard\b' <<<"$command"; then
+  deny "Blocked: '$command' is a git reset --hard. Confirm with the user before running."
+fi
+
+# --- git push --force / --force-with-lease / -f ---
+if grep -qE '\bgit\b[^|;&]*\bpush\b[^|;&]*(--force\b|--force-with-lease\b|-f\b)' <<<"$command"; then
+  deny "Blocked: '$command' is a force-push. Confirm with the user before running."
+fi
+
+# --- git commit --amend ---
+if grep -qE '\bgit\b[^|;&]*\bcommit\b[^|;&]*--amend\b' <<<"$command"; then
+  deny "Blocked: '$command' amends a commit. Confirm with the user before running (per policy, only for commits not created this session, with explicit confirmation)."
 fi
 
 exit 0
