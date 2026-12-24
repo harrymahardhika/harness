@@ -1,9 +1,9 @@
 # Universal Rules
 
 These rules apply to every project regardless of stack. Import them via
-`@~/harness/claude/common/CLAUDE.md` (or your project's relative path back
-to this repo) from each project's own `CLAUDE.md`. See the harness README
-for the exact import syntax.
+`@~/Code/harness/claude/common/CLAUDE.md` (or your project's relative
+path back to this repo) from each project's own `CLAUDE.md`. See the
+harness README for the exact import syntax.
 
 ## Communication Style
 
@@ -31,14 +31,24 @@ for the exact import syntax.
   from that point on. Suggest `/compact` when staying mid-task but the
   session has grown long. Suggesting is enough; only the user can invoke
   either.
+- Whether to delegate at all (spawn a sub-agent or workflow step) is
+  governed by the user's request and Claude Code's own built-in
+  spawn-only-when-asked default, not by this file. A sub-agent starts
+  cold and re-derives context, so even when asked for, it only pays off
+  when the work genuinely decomposes into independent chunks substantial
+  enough to be worth that overhead — not as a default for ordinary
+  multi-step or small work. Once delegating is already warranted, the
+  rules below govern model tier and effort for that delegated call —
+  they are not themselves a reason to delegate.
 
-### Model Tiers for Delegated Work
+### Model Tiers and Effort for Delegated Work
 
-Applies to any delegated work — both Agent-tool sub-agent calls and any
+Applies to any delegated work — Agent-tool sub-agent calls, and any
 workflow/orchestration tool's own `agent()`-style calls. Set the model
 tier explicitly on every such call; never omit it (omission silently
 inherits the calling session's model, which defeats the point of
-tiering):
+tiering). Run delegated work at a lower reasoning-effort level than the
+main thread's — it's narrower in scope and doesn't need full effort.
 
 - **Haiku tier** — mechanical bulk work: renames, boilerplate, format
   conversion, log/output triage.
@@ -48,7 +58,9 @@ tiering):
   adversarial verify/judge passes, gnarly debugging.
 
 When unsure between two tiers, pick the cheaper one and escalate only on
-failure.
+failure. Treat a sub-agent's output as never final on its own — review
+and synthesize it in the main thread before reporting the task done;
+the main thread is accountable for catching one that went off track.
 
 ## Commit Message Conventions
 
@@ -80,13 +92,6 @@ failure.
   single file, a class, or a `--filter` run. Do not run the full test
   suite unless the user explicitly asks. The full suite is slow and
   mostly re-confirms unrelated code.
-- Treat `.feature` files as living documentation in some projects (for
-  example `analytics-api`, alongside `todo.md`). They are not a required
-  source of Pest tests in every project. Most projects in this stack (for
-  example `vindo-api`) have no `.feature` files at all. Those projects
-  gate on plain Pest `it()` tests instead. See
-  `claude/agents/test-writer.md` for which mode applies. Do not invent a
-  `.feature`-to-Pest requirement for a project that does not have one.
 - When tests fail, say so plainly and show the actual failure output. Do
   not paraphrase a failure as a pass. Do not silently skip a failing test
   to reach "green".
@@ -113,14 +118,10 @@ failure.
 
 - Ask when the decision is hard to reverse, affects data integrity,
   changes a public API or contract, or the codebase shows no existing
-  convention to follow.
-- Assume (and briefly state the assumption inline) when the codebase
-  already has a clear, consistent convention nearby, when the choice is
-  cosmetic or local, or when getting it wrong costs one cheap follow-up
-  edit.
-- When assuming, say so explicitly in the response. For example:
-  "I assumed X because Y, let me know if that is wrong". Do not stay
-  silent about it.
+  convention to follow. Assume, and briefly state the assumption inline
+  (for example: "I assumed X because Y, let me know if that is wrong"),
+  when the codebase already has a clear convention nearby or the choice
+  is cosmetic/local.
 - Never guess at business logic (pricing, permissions, financial
   calculations). Always ask.
 
@@ -130,24 +131,6 @@ failure.
   in an `else`. Once a condition is handled and returns, throws, or
   continues, drop the `else` and let the rest of the function run
   unindented.
-
-## Parallelizable Work: Sub-Agents at Lower Effort, Reviewed in Main Thread
-
-- When a task genuinely decomposes into independent chunks (for example
-  reviewing several unrelated files or domains, or researching multiple
-  unrelated areas), prefer spawning one sub-agent per chunk over one long
-  serial pass. This is not a default for ordinary multi-step tasks or
-  small work. A sub-agent starts cold and re-derives context. It only
-  pays off when the chunks are genuinely independent and substantial
-  enough to be worth that overhead.
-- Run those sub-agents at a lower reasoning-effort level than the main
-  thread's. The chunk-level work is narrower in scope. It does not need
-  the main thread's full effort to do well. Lower effort is faster and
-  cheaper per call.
-- Treat a sub-agent's output as never final on its own. Review and
-  synthesize every sub-agent's work in the main thread before reporting
-  it as done. Their reports are not shown to the user directly. The main
-  thread is accountable for catching a sub-agent that went off track.
 
 ## Expensive Tools: Explicit Invocation Only
 
