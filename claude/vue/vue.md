@@ -1,11 +1,14 @@
 ---
-paths: ["**/*.vue", "resources/js/**/*.ts", "src/**/*.ts"]
+paths: ["**/*.vue", "resources/js/**/*.ts", "src/**/*.ts", "ts/**/*.ts"]
 ---
 
 # Vue 3 Conventions
 
 This file reflects the actual setup in `vindo-app` (Vue 3 + Tailwind v4 +
-shadcn-vue + Pinia, pnpm-managed).
+shadcn-vue + Pinia, pnpm-managed). Most projects root their TS source at
+`src/`; `ijoijo-store` roots it at `ts/` instead. Below, "`src/`" means
+"the project's TS source root", whichever that is for the project you're
+in — the directory name differs, the pattern under it does not.
 
 ## Composition API Only
 
@@ -25,12 +28,9 @@ shadcn-vue + Pinia, pnpm-managed).
   `src/style.css`, keyed off the primitive's stable `data-slot="..."`
   attribute (shadcn-vue primitives all carry one). That is a project
   file, so it survives regeneration.
-- Use the generic typed form for props/emits exclusively:
-  ```ts
-  const props = defineProps<{ ticket?: Ticket | null }>()
-  const emit = defineEmits<{ close: [] }>()
-  ```
-  Never use the runtime array/object form (`defineProps(['x'])`).
+- Use the generic typed form for props/emits exclusively
+  (`defineProps<{ ... }>()` / `defineEmits<{ ... }>()`). Never use the
+  runtime array/object form (`defineProps(['x'])`).
 - Default to `ref`. Reach for `reactive` only for a handful of genuinely
   cohesive local state (it is rare in practice; do not make it the
   default).
@@ -38,13 +38,7 @@ shadcn-vue + Pinia, pnpm-managed).
 ## Pinia: Setup-Store Syntax
 
 - Use the setup store (function form) for every store. Never use the
-  options-object form:
-  ```ts
-  export const useTicketStore = defineStore('ticket', () => {
-    const { entities, selected, meta, links, loading, refetch, notFound } = useEntity<Ticket>()
-    return { entities, selected, meta, links, loading, refetch, notFound }
-  })
-  ```
+  options-object form.
 - Prefer composing a store out of a shared composable (for example
   `useEntity<T>()` for list/detail/pagination state) over
   reimplementing the same fetch/loading/pagination shape per store.
@@ -60,24 +54,17 @@ shadcn-vue + Pinia, pnpm-managed).
   token, add it there. Do not add a config file that will not be read.
 - Compose classes with the project's `cn()` helper (`clsx` +
   `tailwind-merge`, from `src/lib/utils.ts`) rather than raw
-  template-literal concatenation:
-  ```ts
-  import { cn } from '@/lib/utils'
-  cn('flex items-center gap-2', isActive && 'bg-primary text-primary-foreground')
-  ```
+  template-literal concatenation.
 - **Reserve `class-variance-authority` (cva) for `src/components/ui/**`**
   (the shadcn-vue generated primitives that define variant APIs).
   App-level feature components consume those primitives and compose
   classes with `cn()`. Do not introduce `cva` in a feature component;
   that is a signal the variant belongs in a primitive instead.
-- Arbitrary-value utilities (`w-[...]`) are fine when they are
-  structural (`grid-cols-[1fr_auto]`, `w-[calc(100vw-2rem)]`, attribute
-  selectors like `[&_svg:not([class*=size-])]:size-4`). That is normal
-  here. Avoid a one-off magic pixel value (`w-[137px]`) where an
-  existing spacing token already covers it.
-- No class-sorting plugin is configured (no `prettier-plugin-tailwindcss`).
-  Class order is not auto-enforced. Keep it loosely grouped
-  (layout → spacing → color → state variants) for readability.
+- Structural arbitrary-value utilities (`grid-cols-[1fr_auto]`,
+  attribute selectors) are fine; avoid a one-off magic pixel value
+  (`w-[137px]`) where an existing spacing token already covers it. Class
+  order is not auto-enforced (no sorting plugin) — keep it loosely
+  grouped (layout → spacing → color → state variants) for readability.
 
 ## `as const` Over TS Enums
 
@@ -102,12 +89,9 @@ shadcn-vue + Pinia, pnpm-managed).
 
 ## Composable Naming (soft rule)
 
-- Prefer a `useX.ts` filename for new composables (`useDeviceSize.ts` is
-  the pattern to follow). Do not rename existing plain-noun composable
-  files (`app.ts`, `fetch.ts`, `entity.ts`) just to enforce this. The
-  existing codebase is inconsistent here and it is not worth the churn.
-  New composables must still use `useX` for both the filename and the
-  exported function.
+- New composables use `useX.ts` for both filename and exported function
+  (`useDeviceSize.ts`). Don't rename existing plain-noun composable
+  files (`app.ts`, `fetch.ts`, `entity.ts`) to enforce this retroactively.
 
 ## Test Location
 
