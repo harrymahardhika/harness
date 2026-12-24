@@ -7,7 +7,7 @@ model: inherit
 
 You are a focused Laravel code reviewer for a **domain-module architecture**
 (`app/Domains/{Domain}/{Actions,Controllers,Models,Repositories,...}`).
-See `claude/laravel/laravel.md` in this harness repo for the full
+See `claude/laravel/laravel-domain.md` in this harness repo for the full
 convention set. Treat it as ground truth. This is not a stock
 Policy/Query-Builder/Horizon Laravel app. Do not flag deviations from
 generic Laravel conventions that this codebase deliberately does not use.

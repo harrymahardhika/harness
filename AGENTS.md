@@ -18,7 +18,7 @@ bin/sync-config.sh "$tmp" fullstack            # SKIPs, does not clobber local e
 
 ## Three consumption mechanisms, propagation differs per directory
 
-1. `claude/common/CLAUDE.md`, `claude/laravel/laravel.md`, `claude/vue/vue.md`. Pulled in via `@~/Code/harness/...` imports in a project's `CLAUDE.md`. Edits apply immediately, no sync step. The Laravel/Vue files carry `paths:` YAML frontmatter scoping them to `**/*.php` / `**/*.vue`, `resources/js/**/*.ts`. Keep it in sync if you move them.
+1. `claude/common/CLAUDE.md`, `claude/laravel/laravel-core.md`, `claude/laravel/laravel-domain.md`, `claude/vue/vue.md`. Pulled in via `@~/Code/harness/...` imports in a project's `CLAUDE.md`. Edits apply immediately, no sync step. The Laravel/Vue files carry `paths:` YAML frontmatter scoping them to `**/*.php` / `**/*.vue`, `resources/js/**/*.ts`. A project with no `app/Domains/` structure (e.g. a DB-less storefront) imports `laravel-core.md` only, skipping `laravel-domain.md`. Keep it in sync if you move them.
 2. `claude/agents/*.md`, `hooks/*`. Symlinked into a project's `.claude/`. Also propagate immediately.
 3. `configs/**`. `bin/sync-config.sh` **copies** them into `<target>/harness/configs/...` and tracks a checksum manifest (`.harness-sync-manifest.json`) written in the _target_ project. Editing here has **no effect** on consumers until they re-run the sync. "I fixed the eslint config" is only half the job.
 

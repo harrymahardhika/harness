@@ -9,10 +9,11 @@ Tailwind, PostgreSQL, Meilisearch, Spatie packages, Forge, Horizon.
 ```
 harness/
 ├── claude/
-│   ├── common/CLAUDE.md       # universal rules, every project
-│   ├── laravel/laravel.md     # path-scoped: **/*.php
-│   ├── vue/vue.md             # path-scoped: **/*.vue, resources/js/**/*.ts
-│   └── agents/                # starter subagent definitions
+│   ├── common/CLAUDE.md          # universal rules, every project
+│   ├── laravel/laravel-core.md   # path-scoped: **/*.php; cross-project, DB-agnostic
+│   ├── laravel/laravel-domain.md # path-scoped: **/*.php; domain-module architecture
+│   ├── vue/vue.md                # path-scoped: **/*.vue, resources/js/**/*.ts
+│   └── agents/                   # starter subagent definitions
 ├── hooks/
 │   ├── settings.json          # PreToolUse hook wiring
 │   └── guard-destructive-bash.sh
@@ -34,7 +35,8 @@ rules. Clone or symlink this repo somewhere stable (for example
 # CLAUDE.md
 
 @~/Code/harness/claude/common/CLAUDE.md
-@~/Code/harness/claude/laravel/laravel.md
+@~/Code/harness/claude/laravel/laravel-core.md
+@~/Code/harness/claude/laravel/laravel-domain.md
 @~/Code/harness/claude/vue/vue.md
 
 ## Project-specific notes
@@ -45,9 +47,11 @@ imports. For example: domain vocabulary, deploy quirks, feature flags.
 
 Imports resolve relative to the importing file or `~`. An absolute
 `~/Code/harness/...` path works regardless of where the project itself
-lives on disk. `laravel.md` and `vue.md` carry `paths:` frontmatter
-scoping them to matching files. They only apply when Claude is actually
-touching `.php` or `.vue`/`resources/js/**/*.ts` files.
+lives on disk. The Laravel/Vue files carry `paths:` frontmatter scoping
+them to matching files. They only apply when Claude is actually
+touching `.php` or `.vue`/`resources/js/**/*.ts` files. A project with
+no `app/Domains/` structure (for example a DB-less storefront) can drop
+the `laravel-domain.md` import and keep only `laravel-core.md`.
 
 If you would rather vendor the harness into the project (for example for
 a teammate who has not cloned it separately), use a relative path to a

@@ -2,12 +2,14 @@
 paths: ["**/*.php"]
 ---
 
-# Laravel Conventions
+# Laravel Domain-Module Conventions
 
 This file reflects the actual architecture used in `vindo-api` (a
 domain-module Laravel API on PHP 8.3 / Laravel 13 / PostgreSQL). Treat it
-as the standard for new Laravel projects in this stack, not just
-documentation of one repo.
+as the standard for new domain-module Laravel projects in this stack.
+Import this alongside `laravel-core.md`. A project with no
+`app/Domains/` structure (for example `ijoijo-store`) imports only
+`laravel-core.md`.
 
 ## Domain-Module Architecture
 
@@ -67,11 +69,12 @@ final class AssignTicket extends AbstractAction
   from sync contexts (controllers, tests). Use `dispatch(new SomeAsyncAction(...))`
   for queued work. Queued actions extend `AbstractAsyncAction`, which
   already implements `ShouldQueue`.
-- There is no separate `app/Jobs` directory and no Horizon in this
-  stack. Queued work is an `AbstractAsyncAction`, not a standalone job
-  class. If a project later adds Horizon, async actions still own the
-  business logic. Horizon only changes how the queue is
-  monitored/dispatched.
+- There is no separate `app/Jobs` directory. Queued work is an
+  `AbstractAsyncAction`, not a standalone job class, whether or not the
+  project runs Horizon. Horizon (used by some projects in this stack,
+  e.g. `ijoijo-api`; not present in `vindo-api`) only changes how the
+  queue is monitored/dispatched — it does not change where business
+  logic lives.
 - Throw business-rule violations as domain exceptions with
   `throw_if()`/`throw_unless()` inside the action. For example:
   `TicketException::cannotAssignClosed()`. Do not use generic `abort()`
@@ -169,58 +172,10 @@ Postgres `ilike`/`LOWER() LIKE` fallback automatically.
   on.
 - Name migration files: `YYYY_MM_DD_HHMMSS_create_x_table.php`.
 
-## Spatie Packages Actually In Use
+## Spatie Packages Not Part of This Stack
 
-- **`spatie/laravel-permission`** has `HasRoles` on the `User` model.
-  Use it for authorization checks per above (permission middleware +
-  `$user->can()`).
-- **`spatie/laravel-model-states`** covers status/state-machine columns,
-  see above.
-- **`spatie/laravel-data`** provides DTOs for request payloads and API
-  responses (`TicketData`, `PaginatedDataCollection`). Prefer a
-  `spatie/laravel-data` object over an ad-hoc array/Resource when
-  shaping input or output.
 - **`spatie/laravel-query-builder`** and
   **`spatie/laravel-medialibrary`** are **not** part of this stack. Do
   not reach for them. Filtering goes through Repository+Criteria (see
   above). File/attachment handling is a custom domain model
   (`app/Domains/Attachment/*`), not Media Library.
-
-## Testing
-
-Project-local test conventions (Pest setup, factories,
-`createUser()` patterns, running tests) live in the project's
-`.claude/rules/testing.md`. The rules below are cross-project and don't
-belong to one path glob:
-
-- **Do not duplicate HTTP coverage in Unit tests.** If a Feature test
-  already exercises a path end-to-end (controller → Action →
-  Repository → response), don't also write a Unit test for the same
-  behavior. Write a Unit test only when an HTTP round-trip is the wrong
-  tool: isolated logic (value object, DTO transform, state-machine edge
-  case), or a scenario that needs `Http::fake()` / `Queue::fake()` /
-  `Bus::fake()` / `Notification::fake()` / mocked time to isolate a
-  dependency or assert dispatch rather than downstream effect. Check
-  for existing Feature coverage before assuming a Unit test is missing.
-- **Seed roles/permissions once per test process, not per test.** A
-  `createUser()` helper needs role/permission rows to already exist.
-  Run the rebuild command once, right after `migrate:fresh` inside
-  `RefreshDatabase`'s `migrateDatabases()` — never in a Pest
-  `beforeEach` (~150 queries × hundreds of tests adds minutes) and
-  never inside `refreshTestDatabase()` after
-  `beginDatabaseTransaction()` (rolls back after the first test, leaving
-  every later test without roles).
-- `phpunit.xml` `<env>` values win over `.env.testing`; don't treat
-  `.env.testing`'s pgsql/redis settings as what's actually in effect
-  during a test run.
-
-## Code Style Enforcement
-
-- Start every PHP file with `declare(strict_types=1);`. Pint enforces
-  this, so do not skip it on new files.
-- Use `configs/php/pint.json` / `configs/php/rector-base.php` in this
-  harness repo. They mirror `vindo-api`'s actual
-  `pint.json`/`rector.php`. Sync those rather than hand-configuring per
-  project. Larastan (`larastan/larastan`) runs at level 9 in `vindo-api`.
-  Match that level for new projects unless there is a reason to start
-  lower.

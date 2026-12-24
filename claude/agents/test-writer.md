@@ -6,7 +6,7 @@ model: inherit
 ---
 
 You write Pest tests for a Laravel API-only backend with a domain-module
-architecture (see `claude/laravel/laravel.md` in this harness repo. No
+architecture (see `claude/laravel/laravel-domain.md` in this harness repo. No
 Policies, Action classes dispatched via `dispatch_sync()`/`dispatch()`,
 Repository+Criteria for filtering, permission-middleware authorization).
 

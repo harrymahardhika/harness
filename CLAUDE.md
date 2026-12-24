@@ -36,14 +36,20 @@ Files in this repo are pulled into consuming projects via **three
 different mechanisms**. Which one applies depends on the subdirectory,
 and it matters because it changes how an edit here propagates:
 
-1. **`claude/common/CLAUDE.md`, `claude/laravel/laravel.md`,
-   `claude/vue/vue.md`**. Consumed via Claude Code's `@import` syntax
-   from a project's own `CLAUDE.md` (for example
-   `@~/Code/harness/claude/laravel/laravel.md`). Edits here take effect
-   immediately in every importing project. No sync step. The
-   Laravel/Vue files carry `paths:` YAML frontmatter scoping them to
-   matching files. Keep that frontmatter in sync with the file's actual
-   scope if you rename or move it.
+1. **`claude/common/CLAUDE.md`, `claude/laravel/laravel-core.md`,
+   `claude/laravel/laravel-domain.md`, `claude/vue/vue.md`**. Consumed
+   via Claude Code's `@import` syntax from a project's own `CLAUDE.md`
+   (for example `@~/Code/harness/claude/laravel/laravel-domain.md`).
+   Edits here take effect immediately in every importing project. No
+   sync step. The Laravel/Vue files carry `paths:` YAML frontmatter
+   scoping them to matching files. Keep that frontmatter in sync with
+   the file's actual scope if you rename or move it. `laravel-core.md`
+   is cross-project (testing gotchas, code-style enforcement) and
+   applies even to a project with no domain-module structure;
+   `laravel-domain.md` is the domain-module architecture itself
+   (Actions, Repository+Criteria, permission middleware, Postgres
+   conventions) and is skipped by projects that don't follow it (for
+   example a DB-less storefront app).
 
 2. **`claude/agents/*.md`, `hooks/settings.json`,
    `hooks/guard-destructive-bash.sh`**. Consumed via **symlinks** into
@@ -92,7 +98,7 @@ to this repo stay consistent with them:
   `requiresPermissions()` constructor middleware on domain controllers
   plus inline `$user->can()` checks, with business-rule guards as
   `throw_if()`/`throw_unless()` domain exceptions inside Action classes.
-  See `claude/laravel/laravel.md` for the full pattern.
+  See `claude/laravel/laravel-domain.md` for the full pattern.
 - **No TypeScript `enum`.** Status/kind value sets use `as const` + a
   derived union type instead, to keep runtime values as plain strings
   matching PHP backed-enum serialization.
