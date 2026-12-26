@@ -111,11 +111,19 @@ session), not something a session sets up for itself.
   Testing-Before-Done Gates rules below), not deferred to the
   conductor — the conductor has no access to this scope's runtime or
   test environment. A scoped session does not report done until its
-  tester subagent has shown passing output for the relevant tests. A
-  tester subagent that only runs existing tests should likewise have
-  no `Write`/`Edit` access; one that also writes tests (see
-  `test-writer.md`) needs them, but prose-scoped to the test
-  directories, not to the implementation code under test.
+  tester subagent has shown passing output for the relevant tests,
+  following the Testing-Before-Done Gates rule on full vs. targeted
+  runs: targeted during intermediate work in the session, full suite
+  once before the finalizing commit it reports back. A tester subagent
+  that only runs existing tests should likewise have no `Write`/`Edit`
+  access; one that also writes tests (see `test-writer.md`) needs them,
+  but prose-scoped to the test directories, not to the implementation
+  code under test.
+- Do not re-run the full suite for a scope that another session, or an
+  earlier run in this same session, already reported clean, unless
+  something in that scope changed since. This is the main guard against
+  redundant full-suite runs stacking up across sessions working the
+  same scope.
 - This is a different mechanism from in-session Agent-tool delegation
   (see Model & Effort Routing above) — there is no shared conversation
   context between sessions, so apply the same ask-vs-assume and
@@ -148,13 +156,43 @@ session), not something a session sets up for itself.
 - A task is not "done" until its tests pass. Do not report a feature or
   fix as complete until you have run the relevant tests (Pest for PHP,
   Vitest for Vue/TS) and shown the passing output.
-- Run only the test(s) relevant to the change being made. This can be a
-  single file, a class, or a `--filter` run. Do not run the full test
-  suite unless the user explicitly asks. The full suite is slow and
-  mostly re-confirms unrelated code.
+- Run only the test(s) relevant to the change being made for
+  intermediate work. This can be a single file, a class, or a
+  `--filter` run. Do not run the full test suite for every commit —
+  it is slow and mostly re-confirms unrelated code.
+- Run the full test suite once, without being asked, immediately
+  before the commit that finalizes the work — the one reported as
+  done to the user, or (in a multi-session setup) handed back to the
+  conductor. Do not re-run the full suite again for the same scope
+  afterward unless new changes landed in that scope since the last
+  clean run.
 - When tests fail, say so plainly and show the actual failure output. Do
   not paraphrase a failure as a pass. Do not silently skip a failing test
   to reach "green".
+- Flaky-failure cap: if a run fails and the failing file is outside the
+  current diff, check non-causation concretely — grep the failing
+  file (and its direct imports) for anything touching a changed file,
+  don't just judge "plausibly unrelated" by topic/filename. Only once
+  that check comes back clean, rerun at most 2 more times to confirm.
+  Do not chase it with open-ended reruns hunting for a root cause.
+  Report it as a likely pre-existing flake with whatever evidence you
+  have (failing test name/file, error output, pass/fail count across
+  reruns) and let the human decide whether to investigate further. A
+  failure that does share an import/fixture/helper with the diff is
+  not eligible for this cap — treat it as a real failure.
+- If you cannot complete the non-causation check (for example the
+  failure output was truncated and you don't know which tests failed,
+  or tracing imports is inconclusive), do not guess "likely a flake."
+  Escalate instead: report the uncertainty plainly (what you checked,
+  what you could not determine) to the user, or in a multi-session
+  setup to the conductor, and let them decide. This is a specific case
+  of the general ask-vs-assume rule, not a new exception to it.
+- A confirmed pre-existing flake (per the cap above) does not block
+  reporting the task done — the done-gate is about failures caused by
+  this change, not about pre-existing instability elsewhere in the
+  suite. Report it alongside the done result rather than silently
+  omitting it. Any failure not confirmed as a pre-existing flake, or
+  escalated per the rule above, still blocks reporting done.
 - When a test cannot be run in this environment (for example a missing
   service or no database), say that explicitly. Do not assume it would
   pass.
