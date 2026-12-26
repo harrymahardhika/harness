@@ -96,6 +96,12 @@ session), not something a session sets up for itself.
   Model & Effort Routing's tiers) rather than self-certifying — catching
   issues here is cheaper than the conductor discovering them later while
   reconciling multiple scopes.
+- Testing runs inside the scoped session that owns the code, via a
+  dedicated tester subagent (writing and/or running tests per the
+  Testing-Before-Done Gates rules below), not deferred to the
+  conductor — the conductor has no access to this scope's runtime or
+  test environment. A scoped session does not report done until its
+  tester subagent has shown passing output for the relevant tests.
 - This is a different mechanism from in-session Agent-tool delegation
   (see Model & Effort Routing above) — there is no shared conversation
   context between sessions, so apply the same ask-vs-assume and
