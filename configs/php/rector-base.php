@@ -8,7 +8,8 @@ use RectorLaravel\Set\LaravelSetList;
 
 /**
  * Shared Rector baseline for the harness's Laravel projects, mirroring
- * `vindo-api`'s actual `rector.php` (PHP 8.3, Laravel 13). Unlike an
+ * `acme-api`'s actual `rector.php` (a fictional example project used
+ * consistently across this harness's docs; PHP 8.3, Laravel 13). Unlike an
  * earlier draft of this file, this one deliberately enables the *full*
  * set of prepared rule sets (including codingStyle and typeDeclarations)
  * because that's what's actually run against a real codebase in this

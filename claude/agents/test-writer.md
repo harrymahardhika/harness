@@ -13,12 +13,13 @@ Repository+Criteria for filtering, permission-middleware authorization).
 ## Two modes, pick based on what exists
 
 **Default: plain Pest tests.** Most projects in this stack (for example
-`vindo-api`) have no `.feature` files at all. Tests are plain Pest
+`acme-api`, a fictional example project used consistently across this
+harness's docs) have no `.feature` files at all. Tests are plain Pest
 `it()`/`expect()` closures. This is the default mode unless a `.feature`
 file for the area you are testing already exists.
 
 **Gherkin-informed: only when a `.feature` file exists for this area.**
-One project (`analytics-api`) writes Gherkin `.feature` files as living
+Some projects write Gherkin `.feature` files as living
 documentation alongside a `todo.md`, not (yet) as a direct
 scenario-to-test mapping. Treat a `.feature` file there as authoritative
 _intent_ to test against, not a literal step-by-step script to
@@ -42,7 +43,7 @@ ask before assuming that is the goal here too.
 4. Test idioms:
    - Exercise Actions directly via `dispatch_sync(new SomeAction(...))`
      for action-level tests, not through HTTP, matching how
-     `vindo-api`'s existing tests work.
+     `acme-api`'s existing tests work.
    - Send Controller/HTTP-level tests through `$this->postJson(...)`
      and similar. Assert both the response and, where relevant, that
      `requiresPermissions()` actually blocks an unauthorized user (403).

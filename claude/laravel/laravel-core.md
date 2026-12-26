@@ -6,8 +6,9 @@ paths: ["**/*.php"]
 
 Cross-project rules that apply to any Laravel API in this stack,
 regardless of whether it follows the domain-module architecture in
-`laravel-domain.md`. A DB-less or non-domain project (for example
-`ijoijo-store`) imports this file only.
+`laravel-domain.md`. A DB-less or non-domain project (for example a
+frontend-serving storefront app with no backend domain layer) imports
+this file only.
 
 ## Testing
 
@@ -42,8 +43,9 @@ belong to one path glob:
 - Start every PHP file with `declare(strict_types=1);`. Pint enforces
   this, so do not skip it on new files.
 - Use `configs/php/pint.json` / `configs/php/rector-base.php` in this
-  harness repo. They mirror `vindo-api`'s actual
+  harness repo. They mirror `acme-api`'s (a fictional example project
+  used consistently across this harness's docs) actual
   `pint.json`/`rector.php`. Sync those rather than hand-configuring per
-  project. Larastan (`larastan/larastan`) runs at level 9 in `vindo-api`.
+  project. Larastan (`larastan/larastan`) runs at level 9 in `acme-api`.
   Match that level for new projects unless there is a reason to start
   lower.

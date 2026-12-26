@@ -32,7 +32,7 @@ bin/sync-config.sh "$tmp" fullstack            # SKIPs, does not clobber local e
 ## Config-file contract
 
 - The header docblocks in `configs/php/*` and `configs/ts/*` show the consumer's import path (for example `__DIR__ . '/harness/configs/php/rector-base.php'`). Keep them accurate. Consuming projects code against them.
-- `configs/php/rector-base.php` is deliberately the **full** Rector set (codeQuality, codingStyle, deadCode, earlyReturn, privatization, typeDeclarations + `rector-laravel` sets), mirroring `vindo-api`'s real `rector.php`. Do not narrow it to a conservative subset.
+- `configs/php/rector-base.php` is deliberately the **full** Rector set (codeQuality, codingStyle, deadCode, earlyReturn, privatization, typeDeclarations + `rector-laravel` sets), mirroring `acme-api`'s (a fictional example project used consistently across this harness's docs) real `rector.php`. Do not narrow it to a conservative subset.
 
 ## Formatting (the only local tooling)
 

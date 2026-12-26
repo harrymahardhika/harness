@@ -4,9 +4,10 @@ paths: ["**/*.vue", "resources/js/**/*.ts", "src/**/*.ts", "ts/**/*.ts"]
 
 # Vue 3 Conventions
 
-This file reflects the actual setup in `vindo-app` (Vue 3 + Tailwind v4 +
-shadcn-vue + Pinia, pnpm-managed). Most projects root their TS source at
-`src/`; `ijoijo-store` roots it at `ts/` instead. Below, "`src/`" means
+This file reflects the actual setup in `acme-app` (a fictional example
+project used consistently across this harness's docs: Vue 3 + Tailwind
+v4 + shadcn-vue + Pinia, pnpm-managed). Most projects root their TS
+source at `src/`; some root it at `ts/` instead. Below, "`src/`" means
 "the project's TS source root", whichever that is for the project you're
 in — the directory name differs, the pattern under it does not.
 
@@ -80,7 +81,7 @@ in — the directory name differs, the pattern under it does not.
 
   export default TicketPriority
   ```
-- In `vindo-app`, files under `src/constants/*.ts` are **generated**
+- In `acme-app`, files under `src/constants/*.ts` are **generated**
   from the Laravel backend (`php artisan app:generate-constants`) and
   carry a `// Generated file, do not manually edit` header. If you see
   that header, edit the backend enum and regenerate. Do not hand-edit

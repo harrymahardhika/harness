@@ -4,12 +4,13 @@ paths: ["**/*.php"]
 
 # Laravel Domain-Module Conventions
 
-This file reflects the actual architecture used in `vindo-api` (a
-domain-module Laravel API on PHP 8.3 / Laravel 13 / PostgreSQL). Treat it
-as the standard for new domain-module Laravel projects in this stack.
-Import this alongside `laravel-core.md`. A project with no
-`app/Domains/` structure (for example `ijoijo-store`) imports only
-`laravel-core.md`.
+This file reflects the actual architecture used in `acme-api` (a
+fictional example project used consistently across this harness's docs:
+a domain-module Laravel API on PHP 8.3 / Laravel 13 / PostgreSQL). Treat
+it as the standard for new domain-module Laravel projects in this
+stack. Import this alongside `laravel-core.md`. A project with no
+`app/Domains/` structure (for example a frontend-serving storefront app)
+imports only `laravel-core.md`.
 
 ## Domain-Module Architecture
 
@@ -39,9 +40,14 @@ picking a directory. Do not fall back to a flat `app/Http/Controllers` +
 ## Action Classes
 
 Put business logic in Action classes. Extend `AbstractAction` (sync) or
-`AbstractAsyncAction` (queued) from the internal `harrym/domain-support`
-package. Dispatch these via Laravel's `Dispatchable` bus. Do not call
-them as plain services or instantiate-and-invoke them directly.
+`AbstractAsyncAction` (queued). In this stack those base classes come
+from a small internal package (`domain-support` below); if you don't
+have an equivalent, write your own — the contract is small: a sync
+`AbstractAction` with a `handle(): mixed` template method invoked via
+`dispatch_sync()`, and an `AbstractAsyncAction` variant implementing
+`ShouldQueue` invoked via `dispatch()`. Dispatch these via Laravel's
+`Dispatchable` bus. Do not call them as plain services or
+instantiate-and-invoke them directly.
 
 ```php
 final class AssignTicket extends AbstractAction
@@ -72,9 +78,8 @@ final class AssignTicket extends AbstractAction
 - There is no separate `app/Jobs` directory. Queued work is an
   `AbstractAsyncAction`, not a standalone job class, whether or not the
   project runs Horizon. Horizon (used by some projects in this stack,
-  e.g. `ijoijo-api`; not present in `vindo-api`) only changes how the
-  queue is monitored/dispatched — it does not change where business
-  logic lives.
+  not others) only changes how the queue is monitored/dispatched — it
+  does not change where business logic lives.
 - Throw business-rule violations as domain exceptions with
   `throw_if()`/`throw_unless()` inside the action. For example:
   `TicketException::cannotAssignClosed()`. Do not use generic `abort()`
@@ -126,12 +131,15 @@ live and how they're synced.
 ## Repository + Criteria (not Spatie Query Builder)
 
 This stack does not use `spatie/laravel-query-builder`. Filtering/sorting
-goes through a hand-rolled Repository + Criteria pair from
-`harrym/domain-support` — see the project's
-`.claude/rules/repositories.md` for the field-to-method wiring
-convention. Set `$searchableColumns` and `$useScout` on the repository
-when the domain is Meilisearch-indexed; `search()` picks Scout vs. a
-Postgres `ilike`/`LOWER() LIKE` fallback automatically.
+goes through a hand-rolled Repository + Criteria pair from the same
+small internal `domain-support` package mentioned above (bring your own
+equivalent if you don't have one — the contract is a base `Repository`
+class taking a `Criteria` object that maps request filters to query
+methods) — see the project's `.claude/rules/repositories.md` for the
+field-to-method wiring convention. Set `$searchableColumns` and
+`$useScout` on the repository when the domain is Meilisearch-indexed;
+`search()` picks Scout vs. a Postgres `ilike`/`LOWER() LIKE` fallback
+automatically.
 
 ## PostgreSQL Conventions
 

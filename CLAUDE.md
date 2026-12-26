@@ -76,9 +76,11 @@ each file showing the project-side import path
 consuming projects code against.
 
 Config files under `configs/ts/` are TypeScript (`.ts`), not `.js`.
-This matches the stack's TS-first convention and `vindo-app`'s actual
-`eslint.config.ts`. `configs/ts/oxlint.config.base.json` is the one
-exception, since oxlint requires a fixed `.oxlintrc.json`-shaped file.
+This matches the stack's TS-first convention and `acme-app`'s (a
+fictional example project used consistently across this harness's docs)
+actual `eslint.config.ts`. `configs/ts/oxlint.config.base.json` is the
+one exception, since oxlint requires a fixed `.oxlintrc.json`-shaped
+file.
 
 ## `bin/sync-config.sh` stack sets
 
@@ -116,8 +118,9 @@ to this repo stay consistent with them:
 
 ## Rector base config
 
-`configs/php/rector-base.php` mirrors `vindo-api`'s actual `rector.php`:
-PHP 8.3, the full set of prepared Rector rule sets (codeQuality,
+`configs/php/rector-base.php` mirrors `acme-api`'s (a fictional example
+project used consistently across this harness's docs) actual
+`rector.php`: PHP 8.3, the full set of prepared Rector rule sets (codeQuality,
 codingStyle, deadCode, earlyReturn, privatization, typeDeclarations),
 plus `driftingly/rector-laravel`'s Laravel-specific sets. This
 is deliberately the _full_ set actually run against a real codebase in

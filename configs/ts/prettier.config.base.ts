@@ -1,5 +1,6 @@
 // Shared Prettier config base for Vue 3 + TypeScript projects, matching
-// `vindo-app`'s actual `.prettierrc.json` exactly: no semicolons, single
+// `acme-app`'s actual `.prettierrc.json` exactly (a fictional example
+// project used consistently across this harness's docs): no semicolons, single
 // quotes, 100 print width, no plugins. Tailwind classes are NOT
 // auto-sorted in this stack (no prettier-plugin-tailwindcss) — see
 // claude/vue/vue.md for why (class order is loosely grouped by hand).

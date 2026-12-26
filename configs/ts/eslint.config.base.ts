@@ -1,5 +1,6 @@
 // Shared ESLint flat config base for Vue 3 + TypeScript projects, mirroring
-// `vindo-app`'s actual `eslint.config.ts`: eslint-plugin-vue at the
+// `acme-app`'s actual `eslint.config.ts` (a fictional example project used
+// consistently across this harness's docs): eslint-plugin-vue at the
 // `flat/essential` level (not recommended/strict), oxlint delegated a
 // category of fast rules via eslint-plugin-oxlint, and
 // eslint-config-prettier turning off any formatting-related rules since
@@ -42,7 +43,7 @@ export default defineConfigWithVueTs(
   {
     rules: {
       // Short/single-word component names are common here (shadcn-vue
-      // primitives, small app components) — matches vindo-app.
+      // primitives, small app components) — matches acme-app.
       'vue/multi-word-component-names': 'off',
     },
   },

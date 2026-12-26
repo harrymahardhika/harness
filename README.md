@@ -6,6 +6,34 @@ and quality-tool configs. Pull it into individual projects the same way
 Laravel (API-only, action-class architecture), Vue 3 (Composition API),
 Tailwind, PostgreSQL, Meilisearch, Spatie packages, Forge, Horizon.
 
+## Who this is for
+
+This reflects one author's real, opinionated stack choices, not a
+neutral starting point. Before adopting it as-is, check whether you
+actually agree with the load-bearing decisions baked into the rule
+files:
+
+- Laravel: domain-module architecture (`app/Domains/{Domain}/...`), no
+  Policies, no `canX()` gate methods, permission-middleware +
+  `$user->can()` for authorization, Repository+Criteria instead of
+  `spatie/laravel-query-builder`.
+- Vue: Composition API only (no Options API, no mixins), Pinia setup
+  stores only, no TypeScript `enum`, no axios (`@vueuse/core`'s
+  `useFetch` instead).
+- Code review/test-writing subagents and the destructive-command hook
+  assume this architecture; they will misfire or just not apply if your
+  project does not follow it.
+
+Examples throughout cite a fictional `acme-api` / `acme-app` project
+pair, used consistently to keep examples concrete without exposing any
+real codebase. Two Laravel rule files also reference a small internal
+`domain-support` base-action/repository package; if you do not have an
+equivalent, each file states the small contract to implement yourself
+(see `claude/laravel/laravel-domain.md`).
+
+If your stack diverges, treat this as a worked example to fork or
+cherry-pick from rather than something to import wholesale.
+
 ```
 harness/
 ├── claude/
