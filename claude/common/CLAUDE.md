@@ -80,7 +80,14 @@ session), not something a session sets up for itself.
   and reconciling output handed back from scoped sessions. Does not
   itself edit code deep in a single scope's area when that scope has
   its own session running — hand off the task description instead of
-  doing it inline.
+  doing it inline. This is a prose convention, not a tool restriction:
+  the conductor session has the same toolset as any session, so hold
+  to it deliberately rather than "just fixing" something in-scope. A
+  project that wants this mechanically enforced can configure the
+  conductor session's own `.claude/settings.json` to deny `Edit`/
+  `Write` outside its own coordination files (plans, task notes); that
+  is a per-project setup choice, not something this shared file can
+  impose.
 - **Scoped role** (api/frontend/design-system/etc.): treat the
   conductor's task description as the spec. If it's ambiguous or
   conflicts with what you find in this scope's code, say so back to the
@@ -95,13 +102,20 @@ session), not something a session sets up for itself.
   spawn a cheap adversarial reviewer subagent against its own diff (see
   Model & Effort Routing's tiers) rather than self-certifying — catching
   issues here is cheaper than the conductor discovering them later while
-  reconciling multiple scopes.
+  reconciling multiple scopes. This reviewer subagent should be given
+  no `Write`/`Edit` tool access (see `laravel-reviewer.md`'s `tools:`
+  frontmatter for the pattern) — a reviewer that can edit the code it
+  is reviewing is not a real check, mechanically or otherwise.
 - Testing runs inside the scoped session that owns the code, via a
   dedicated tester subagent (writing and/or running tests per the
   Testing-Before-Done Gates rules below), not deferred to the
   conductor — the conductor has no access to this scope's runtime or
   test environment. A scoped session does not report done until its
-  tester subagent has shown passing output for the relevant tests.
+  tester subagent has shown passing output for the relevant tests. A
+  tester subagent that only runs existing tests should likewise have
+  no `Write`/`Edit` access; one that also writes tests (see
+  `test-writer.md`) needs them, but prose-scoped to the test
+  directories, not to the implementation code under test.
 - This is a different mechanism from in-session Agent-tool delegation
   (see Model & Effort Routing above) — there is no shared conversation
   context between sessions, so apply the same ask-vs-assume and
