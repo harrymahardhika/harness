@@ -62,6 +62,46 @@ failure. Treat a sub-agent's output as never final on its own — review
 and synthesize it in the main thread before reporting the task done;
 the main thread is accountable for catching one that went off track.
 
+## Multi-Session Orchestration
+
+Some work is split across multiple Claude Code sessions instead of one:
+a **conductor** session doing planning/architecture/cross-cutting
+decisions, plus separate **scoped** sessions (for example api,
+frontend, design-system) each doing focused implementation within one
+area. This is a user-driven workflow (the user opens and assigns each
+session), not something a session sets up for itself.
+
+- A session has no visibility into other sessions' context. If the user
+  tells you which role you are playing (conductor, or a named scope
+  such as api/frontend/design-system), scope your work to that role for
+  the rest of the session rather than reaching across into other areas
+  "to help."
+- **Conductor role**: planning, cross-cutting architectural decisions,
+  and reconciling output handed back from scoped sessions. Does not
+  itself edit code deep in a single scope's area when that scope has
+  its own session running — hand off the task description instead of
+  doing it inline.
+- **Scoped role** (api/frontend/design-system/etc.): treat the
+  conductor's task description as the spec. If it's ambiguous or
+  conflicts with what you find in this scope's code, say so back to the
+  user/conductor rather than guessing past it — this is the same
+  ask-vs-assume rule, applied across the session boundary instead of
+  within one session.
+- A scoped session reports back what changed and any decisions it made
+  autonomously (per the ask-vs-assume rule) so the conductor's picture
+  stays accurate; it does not need to restate implementation detail the
+  conductor doesn't need.
+- Before reporting done back to the conductor, a scoped session should
+  spawn a cheap adversarial reviewer subagent against its own diff (see
+  Model & Effort Routing's tiers) rather than self-certifying — catching
+  issues here is cheaper than the conductor discovering them later while
+  reconciling multiple scopes.
+- This is a different mechanism from in-session Agent-tool delegation
+  (see Model & Effort Routing above) — there is no shared conversation
+  context between sessions, so apply the same ask-vs-assume and
+  destructive-command rules independently in each one; do not assume a
+  sibling session already asked or already confirmed.
+
 ## Commit Message Conventions
 
 - Use Conventional Commits: `type(scope): summary`. For example:
