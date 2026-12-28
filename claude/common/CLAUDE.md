@@ -197,6 +197,20 @@ session), not something a session sets up for itself.
   service or no database), say that explicitly. Do not assume it would
   pass.
 
+## Test-First
+
+- For bug fixes and behaviour changes in Actions, domain guards,
+  endpoints, and Vue component or composable logic: write the test
+  first, run it, and confirm it fails for the expected reason before
+  writing the implementation. A syntax, import, or setup error is not
+  the expected reason.
+- Report that failure output along with the passing run.
+- Not required for migrations, config, styling, docs, behaviour-preserving
+  refactors, or throwaway spikes.
+- The session or agent writing the implementation writes the test-first
+  tests. A tester subagent (see Multi-Session Orchestration) extends
+  coverage afterwards instead of duplicating them.
+
 ## Safety Rules for Destructive Commands
 
 - Treat these commands as requiring explicit human confirmation, even in
