@@ -68,8 +68,9 @@ Some work is split across multiple Claude Code sessions instead of one:
 a **conductor** session doing planning/architecture/cross-cutting
 decisions, plus separate **scoped** sessions (for example api,
 frontend, design-system) each doing focused implementation within one
-area. This is a user-driven workflow (the user opens and assigns each
-session), not something a session sets up for itself.
+area. This is a user-driven workflow: the user decides when to split
+work and into which scopes. A session does not split work on its own
+initiative.
 
 - A session has no visibility into other sessions' context. If the user
   tells you which role you are playing (conductor, or a named scope
@@ -88,6 +89,15 @@ session), not something a session sets up for itself.
   `Write` outside its own coordination files (plans, task notes); that
   is a per-project setup choice, not something this shared file can
   impose.
+- **Opening scoped sessions in herdr**: when `HERDR_ENV=1` is set and
+  the user has asked for or approved the split, the conductor opens the
+  scoped sessions itself with the `herdr` CLI rather than asking the
+  user to, and uses it to hand off task descriptions and read reports
+  back. Run `herdr --skill` first for current usage unless a herdr
+  skill is already loaded. Give each session its role, scope, and full
+  task description, since it starts with no context. Only the conductor
+  opens sessions, and it only closes ones it opened. Outside herdr, give
+  the user the task descriptions to paste into sessions they open.
 - **Scoped role** (api/frontend/design-system/etc.): treat the
   conductor's task description as the spec. If it's ambiguous or
   conflicts with what you find in this scope's code, say so back to the
