@@ -246,6 +246,29 @@ initiative.
   is cosmetic/local.
 - Never guess at business logic (pricing, permissions, financial
   calculations). Always ask.
+- When a request has several plausible readings that lead to materially
+  different work, present them instead of picking one silently.
+- If a simpler approach than the one requested exists, say so before
+  implementing.
+
+## Scope and Simplicity
+
+Adapted from
+[karpathy-guidelines](https://github.com/multica-ai/andrej-karpathy-skills)
+(MIT).
+
+- Write the minimum code that solves the problem. No unrequested
+  features, configurability, or error handling for impossible scenarios.
+- Do not add abstractions for single-use code. Layers the project's
+  architecture rules require (for example Action classes) are not
+  speculative; keep them.
+- Every changed line should trace to the request. Do not improve,
+  reformat, or refactor adjacent code that is not part of it, and match
+  the surrounding style.
+- Remove imports, variables, and functions that your own change made
+  unused. Mention pre-existing dead code instead of deleting it.
+- For multi-step tasks, state a brief plan that pairs each step with the
+  check that verifies it.
 
 ## Code Style
 
