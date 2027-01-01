@@ -157,9 +157,33 @@ initiative.
 - Commit or push only when the user asks. Do not create a feature branch
   on your own initiative. This applies even when the user requests a
   commit while on the repo's default branch. Stay on the current branch
-  unless the user explicitly asks you to create or switch branches.
+  unless the user explicitly asks you to create or switch branches. In a
+  deployed project, see Branches and Environments below first.
 - Do not run `git commit --amend` or force-push over commits you did not
   create in this session without explicit confirmation.
+
+## Branches and Environments
+
+The branch workflow depends on whether the project is deployed.
+
+- **Deployed projects** (apps, APIs, sites) follow a git-flow style
+  workflow: `develop` deploys to staging, and `main` deploys to
+  production.
+  - Commit work to `develop`, or to a feature branch that merges into
+    it. When the current branch is `main`, ask before you commit.
+  - Release by merging `develop` into `main`.
+  - Start an urgent production fix from `main` only when the user asks
+    for a hotfix. Merge it back into `develop` afterwards.
+  - Treat a push to `main`, or a merge into it, as a production release.
+    Ask for explicit confirmation each time, and name production in the
+    question. A general "push" or "proceed" does not cover it.
+  - When the repo has no `develop` branch, tell the user that there is no
+    staging step. Do not add the branch on your own initiative.
+- **Projects that are not deployed** (config, docs-only or conductor
+  workspaces, local tools) can use `main` only. Commit there. The
+  production rules above do not apply.
+- When it is not clear whether a project is deployed, ask. A project's
+  own `CLAUDE.md` can state it or override these rules.
 
 ## Testing-Before-Done Gates
 

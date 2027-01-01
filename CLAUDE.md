@@ -14,7 +14,9 @@ duplicating them. This repo itself has no build, no test suite, and no
 runtime. It is config and docs.
 
 There is no package manager, build step, or test framework for this repo
-itself. "Testing" a change here means: `bash -n <script>` for shell
+itself. This repo is not deployed, so it uses `main` only (see "Branches
+and Environments" in `claude/common/CLAUDE.md`). "Testing" a change here
+means: `bash -n <script>` for shell
 syntax, and manually exercising `bin/sync-config.sh` against a scratch
 target directory (see below). There is no automated test harness for it.
 
