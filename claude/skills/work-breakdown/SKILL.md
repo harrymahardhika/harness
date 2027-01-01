@@ -22,12 +22,16 @@ implementation in this skill.
 - **The project has no todo files:** write the tasks with checkboxes
   under each slice in the `## Planned` section. Do not add a todo file.
 
-Look for todo files in this repo and in a `docs/` directory that sibling
-repos share in their parent folder. When the session starts in a folder
-that holds several repos and has no shared `docs/` directory, look for
-specs and todo files inside those repos. Put each task in the todo file
-of the repo that does the work. When that repo has none, use the todo
-file that already tracks its work, or ask.
+Look for todo files in this repo, and in the parent folder that sibling
+repos share (a workspace): in its root (`todos.md`) and in its `docs/`
+directory. When the workspace has a todo file, put the tasks there, also
+when the session starts in one of the code repos.
+
+When the session starts in a folder that holds several repos and has no
+todo file or `docs/` directory of its own, look for specs and todo files
+inside those repos. Put each task in the todo file of the repo that does
+the work. When that repo has none, use the todo file that already tracks
+its work, or ask.
 
 Keep the done state in one place only. When the tasks are in todo files,
 the slice map has no checkboxes.
