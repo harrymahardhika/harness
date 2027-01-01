@@ -21,7 +21,13 @@ skill.
   under each slice in the spec. Do not add a todo file.
 
 Look for todo files in this repo and in a `docs/` directory that sibling
-repos share in their parent folder. Keep the done state in one place
+repos share in their parent folder. When the session starts in a folder
+that holds several repos and has no shared `docs/` directory, look for
+specs and todo files inside those repos. Put each task in the todo file
+of the repo that does the work. When that repo has none, use the todo
+file that already tracks its work, or ask.
+
+Keep the done state in one place
 only. When the tasks are in todo files, the slice map has no checkboxes.
 
 ## Workflow

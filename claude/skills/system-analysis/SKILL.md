@@ -16,6 +16,11 @@ the task list from the approved spec.
 - When several sibling repos share a `docs/` directory in their parent
   folder, put the spec there. Otherwise use the `docs/` directory of the
   current repo.
+- When the session starts in a folder that holds several repos and has no
+  shared `docs/` directory, look for existing specs inside those repos.
+  Put the new spec in the repo that owns the API contract (usually the
+  api repo). Do not put it in the parent folder, because nothing there
+  is under version control. When the owner is not clear, ask.
 - When a spec for this feature already exists, update it. Do not write a
   second one.
 
