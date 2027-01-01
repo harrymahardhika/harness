@@ -182,8 +182,13 @@ The branch workflow depends on whether the project is deployed.
 - **Projects that are not deployed** (config, docs-only or conductor
   workspaces, local tools) can use `main` only. Commit there. The
   production rules above do not apply.
-- When it is not clear whether a project is deployed, ask. A project's
-  own `CLAUDE.md` can state it or override these rules.
+- When the workspace has a `projects.md`, read the live branch and the
+  deploy method there before you commit, push, or merge. They win over
+  the branch names above: a push or merge that reaches the live site is a
+  production release, whatever the branch is called.
+- When it is not clear whether a project is deployed, or a fact in
+  `projects.md` is `unknown`, ask. A project's own `CLAUDE.md` can state
+  it or override these rules.
 
 ## Testing-Before-Done Gates
 

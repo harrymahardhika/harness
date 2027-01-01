@@ -42,7 +42,8 @@ harness/
 │   ├── laravel/laravel-domain.md # path-scoped: **/*.php; domain-module architecture
 │   ├── vue/vue.md                # path-scoped: **/*.vue, resources/js/**/*.ts
 │   ├── agents/                   # starter subagent definitions
-│   └── skills/                   # system-analysis, work-breakdown
+│   ├── skills/                   # system-analysis, work-breakdown
+│   └── templates/                # files to copy into a workspace repo
 ├── hooks/
 │   ├── settings.json          # PreToolUse hook wiring
 │   └── guard-destructive-bash.sh
@@ -178,6 +179,13 @@ file. Otherwise you will clobber the project's own settings.
   a finished result. It writes the tasks to the project's existing todo
   files, or to the spec when there are none. When the change is live, it
   moves the planned text into the main spec.
+
+## Templates
+
+- **`claude/templates/projects.md`** is a project index for a workspace
+  repo (a docs-only repo that coordinates several code repos). Copy it and
+  fill it in. It records the live branch and deploy method of each
+  project. Keep the filled-in file in a private repo.
 
 ## Updating this repo
 

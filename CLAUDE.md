@@ -72,6 +72,10 @@ and it matters because it changes how an edit here propagates:
    the eslint config". The fix lands here, but propagation is a
    separate, project-side step.
 
+`claude/templates/*` is outside these mechanisms. A workspace repo copies
+a template once by hand and then owns its copy, so an edit here does not
+propagate. Keep real project facts out of the templates.
+
 Because of (3), when editing `configs/php/rector-base.php` or
 `configs/ts/eslint.config.base.ts`, keep the header docblock/comment in
 each file showing the project-side import path
