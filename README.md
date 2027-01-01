@@ -41,7 +41,8 @@ harness/
 │   ├── laravel/laravel-core.md   # path-scoped: **/*.php; cross-project, DB-agnostic
 │   ├── laravel/laravel-domain.md # path-scoped: **/*.php; domain-module architecture
 │   ├── vue/vue.md                # path-scoped: **/*.vue, resources/js/**/*.ts
-│   └── agents/                   # starter subagent definitions
+│   ├── agents/                   # starter subagent definitions
+│   └── skills/                   # system-analysis, work-breakdown
 ├── hooks/
 │   ├── settings.json          # PreToolUse hook wiring
 │   └── guard-destructive-bash.sh
@@ -124,16 +125,20 @@ change. Commit the resulting `harness/` copy and manifest in the target
 project so teammates get the same baseline without needing this repo
 cloned separately.
 
-## 3. Symlinking agents and hooks into a project's `.claude/`
+## 3. Symlinking agents, skills, and hooks into a project's `.claude/`
 
-Symlink subagent definitions and the destructive-command hook, do not
+Symlink subagent definitions, skills, and the destructive-command hook, do not
 copy them. Updates here propagate immediately:
 
 ```bash
 cd /path/to/project
-mkdir -p .claude/agents
+mkdir -p .claude/agents .claude/skills
 ln -s ~/Code/harness/claude/agents/laravel-reviewer.md .claude/agents/laravel-reviewer.md
 ln -s ~/Code/harness/claude/agents/test-writer.md .claude/agents/test-writer.md
+
+# skills are directories, symlink the whole directory:
+ln -s ~/Code/harness/claude/skills/system-analysis .claude/skills/system-analysis
+ln -s ~/Code/harness/claude/skills/work-breakdown .claude/skills/work-breakdown
 
 # hooks/settings.json wires a PreToolUse hook; merge its "hooks" key into
 # the project's own .claude/settings.json (Claude Code does not merge
@@ -159,14 +164,22 @@ file. Otherwise you will clobber the project's own settings.
 - **`laravel-reviewer`** reviews a diff/PR for N+1 queries and
   action-class architecture violations (stray Policies, missing
   `canX()` gates, business logic leaking into controllers/jobs).
-- **`test-writer`** turns Gherkin `.feature` files into Pest tests,
-  one test per scenario, run against the actual implementation (never
-  invents the API shape).
+- **`test-writer`** writes Pest tests against the actual implementation
+  (never invents the API shape). It takes intent from the acceptance
+  criteria in a Markdown spec, or from an existing `.feature` file.
+
+## Skills
+
+- **`system-analysis`** turns a request into a short Markdown spec at
+  `docs/specs/<feature>.md` in the consuming project, with plain-sentence
+  acceptance criteria. It stops for approval.
+- **`work-breakdown`** adds ordered, self-contained tasks to the approved
+  spec, each with a scope, dependencies, and a check.
 
 ## Updating this repo
 
 This repo is plain git. No Stow involved (Stow is for the separate
 `dotfiles` repo). Edit, commit, and re-run `sync-config.sh` in
 consuming projects to pick up config changes. `@import`ed `CLAUDE.md`
-files and symlinked agents/hooks pick up edits immediately. No sync step
+files and symlinked agents/skills/hooks pick up edits immediately. No sync step
 needed.

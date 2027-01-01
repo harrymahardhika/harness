@@ -6,7 +6,7 @@ with code in this repository.
 ## What this repo is
 
 A personal, reusable set of Claude Code configuration. This includes
-rule files, subagent definitions, hook scripts, and quality-tool base
+rule files, subagent definitions, skills, hook scripts, and quality-tool base
 configs, for a Laravel (API-only, action-class architecture) + Vue 3 (Composition
 API) + Tailwind + PostgreSQL + Meilisearch + Spatie + Forge + Horizon
 stack. Consuming projects pull pieces of this repo in rather than
@@ -51,9 +51,10 @@ and it matters because it changes how an edit here propagates:
    conventions) and is skipped by projects that don't follow it (for
    example a DB-less storefront app).
 
-2. **`claude/agents/*.md`, `hooks/settings.json`,
+2. **`claude/agents/*.md`, `claude/skills/*/`, `hooks/settings.json`,
    `hooks/guard-destructive-bash.sh`**. Consumed via **symlinks** into
    a project's `.claude/` directory. Also propagate immediately on edit.
+   Symlink each skill as a whole directory, not its `SKILL.md`.
    `hooks/settings.json` is a _reference_ fragment. Projects merge its
    `hooks.PreToolUse` array into their own `.claude/settings.json` by
    hand rather than symlinking the whole file if they already have other
@@ -101,6 +102,9 @@ to this repo stay consistent with them:
   plus inline `$user->can()` checks, with business-rule guards as
   `throw_if()`/`throw_unless()` domain exceptions inside Action classes.
   See `claude/laravel/laravel-domain.md` for the full pattern.
+- **No new Gherkin.** Specs and acceptance criteria are plain Markdown
+  in the consuming project's `docs/specs/`. Existing `.feature` files
+  are read as intent, never written.
 - **No TypeScript `enum`.** Status/kind value sets use `as const` + a
   derived union type instead, to keep runtime values as plain strings
   matching PHP backed-enum serialization.

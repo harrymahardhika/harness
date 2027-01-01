@@ -19,7 +19,7 @@ bin/sync-config.sh "$tmp" fullstack            # SKIPs, does not clobber local e
 ## Three consumption mechanisms, propagation differs per directory
 
 1. `claude/common/CLAUDE.md`, `claude/laravel/laravel-core.md`, `claude/laravel/laravel-domain.md`, `claude/vue/vue.md`. Pulled in via `@~/Code/harness/...` imports in a project's `CLAUDE.md`. Edits apply immediately, no sync step. The Laravel/Vue files carry `paths:` YAML frontmatter scoping them to `**/*.php` / `**/*.vue`, `resources/js/**/*.ts`. A project with no `app/Domains/` structure (e.g. a DB-less storefront) imports `laravel-core.md` only, skipping `laravel-domain.md`. Keep it in sync if you move them.
-2. `claude/agents/*.md`, `hooks/*`. Symlinked into a project's `.claude/`. Also propagate immediately.
+2. `claude/agents/*.md`, `claude/skills/*/` (whole directories), `hooks/*`. Symlinked into a project's `.claude/`. Also propagate immediately.
 3. `configs/**`. `bin/sync-config.sh` **copies** them into `<target>/harness/configs/...` and tracks a checksum manifest (`.harness-sync-manifest.json`) written in the _target_ project. Editing here has **no effect** on consumers until they re-run the sync. "I fixed the eslint config" is only half the job.
 
 ## `bin/sync-config.sh` gotchas
@@ -52,6 +52,7 @@ pnpm format:md:check  # verification
 ## Conventions encoded in the rule files (do not relitigate)
 
 - No Laravel Policies, no `canX()` gates. Authorization is `requiresPermissions()` constructor middleware + inline `$user->can()`, with business-rule guards as `throw_if()`/`throw_unless()` domain exceptions inside Action classes.
+- No new Gherkin. Specs and acceptance criteria are plain Markdown in the consuming project's `docs/specs/`. Existing `.feature` files are read as intent, never written.
 - No TypeScript `enum`. Use `as const` + derived union types. Values must stay plain strings matching PHP backed-enum serialization.
 - Composition API only (`<script setup lang="ts">`), no Options API, no mixins.
 
@@ -77,7 +78,7 @@ Apply these rules to every Markdown file in this repo. Do not relitigate them.
 
 **Never change technical names.** HTTP method verbs (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), code identifiers, class names, paths, and command names stay exactly as written. The terminology rule applies to English vocabulary only, never to code or protocol terms.
 
-**Exceptions:** YAML frontmatter (in `claude/agents/*.md` and the `paths:` blocks) is machine-read and stays untouched. Fenced code blocks stay as-is unless a comment inside them violates rule 3.
+**Exceptions:** YAML frontmatter (in `claude/agents/*.md`, `claude/skills/*/SKILL.md`, and the `paths:` blocks) is machine-read and stays untouched. Fenced code blocks stay as-is unless a comment inside them violates rule 3.
 
 ## Housekeeping
 

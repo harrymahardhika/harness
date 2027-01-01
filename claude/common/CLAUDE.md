@@ -251,6 +251,14 @@ initiative.
 - If a simpler approach than the one requested exists, say so before
   implementing.
 
+## Analysis and Breakdown Before Large Work
+
+- When work spans several scopes, or changes an API contract or data
+  model, suggest the `system-analysis` skill and then the
+  `work-breakdown` skill before implementation, if the project has them.
+  Skip both for small changes.
+- Write specs and acceptance criteria in plain Markdown, not Gherkin.
+
 ## Scope and Simplicity
 
 Adapted from
