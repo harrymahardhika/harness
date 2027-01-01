@@ -173,8 +173,9 @@ file. Otherwise you will clobber the project's own settings.
 - **`system-analysis`** turns a request into a short Markdown spec at
   `docs/specs/<feature>.md` in the consuming project, with plain-sentence
   acceptance criteria. It stops for approval.
-- **`work-breakdown`** adds ordered, self-contained tasks to the approved
-  spec, each with a scope, dependencies, and a check.
+- **`work-breakdown`** splits the approved spec into slices that each give
+  a finished result. It writes the tasks to the project's existing todo
+  files, or to the spec when there are none.
 
 ## Updating this repo
 

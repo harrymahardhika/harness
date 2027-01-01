@@ -1,80 +1,116 @@
 ---
 name: work-breakdown
-description: Break an approved spec or a clearly defined change into ordered, self-contained tasks with scope, dependencies, acceptance criteria, and a check for each. Use when the user asks for a work breakdown, task list, or implementation plan for work that spans several tasks, scopes, or sessions. Skip for a change that fits in one task.
+description: Break an approved spec or a clearly defined change into slices that each give a finished result, with self-contained tasks added to the project's existing todo files. Use when the user asks for a work breakdown, task list, todos, or implementation plan for work that spans several tasks, scopes, or sessions. Skip for a change that fits in one task.
 ---
 
 # Work Breakdown
 
-Turn an approved spec into tasks that a session can do without more
-context. Do not start the implementation in this skill.
+Turn an approved spec into slices and tasks. A **slice** is a part of the
+feature that a person can use or check when it is done. A **task** is the
+work for one session in one scope (for example api, frontend, or
+design-system) and one repo. Do not start the implementation in this
+skill.
+
+## Choose where the tasks go
+
+- **The project has todo files** (for example `docs/TODO_BACKEND.md`):
+  write the slice map in the spec, and the task details in the todo
+  files. Follow their existing format, sections, and ID series. Continue
+  from the highest ID in use, and never reuse or renumber an ID.
+- **The project has no todo files:** write the tasks with checkboxes
+  under each slice in the spec. Do not add a todo file.
+
+Look for todo files in this repo and in a `docs/` directory that sibling
+repos share in their parent folder. Keep the done state in one place
+only. When the tasks are in todo files, the slice map has no checkboxes.
 
 ## Workflow
 
-1. Find the spec (`docs/specs/<feature>.md`, here or in a `docs/`
-   directory shared by sibling repos). When there is no spec and the
+1. Find the spec in the same places. When there is no spec and the
    request is unclear, suggest `system-analysis` first. When the request
-   is already clear, continue without a spec and state your assumptions.
+   is already clear, write `docs/specs/<feature>.md` with a short goal
+   and plain-sentence acceptance criteria, and state your assumptions.
 2. When the spec is still a draft, or an open question blocks a task,
    tell the user before you continue.
-3. Read the code that each task touches. Name real paths. Do not guess
-   at file names.
+3. Read the code that the work touches, and the open tasks in the todo
+   files. Name real paths. Reuse an open task that already covers the
+   work.
 4. Split the work with the slicing rules below.
-5. Write the tasks under `## Tasks` in the spec file. Without a spec,
-   write `docs/specs/<feature>.md` with a short goal, plain-sentence
-   acceptance criteria, and the tasks.
-6. Check coverage: each acceptance criterion maps to at least one task,
-   and each task maps to a criterion or enables a task that does.
-7. Give the user the task order, what can run in parallel, and the main
-   risk. Then stop and wait for approval.
+5. Show the user the slice map and the new tasks. Stop and wait for
+   approval. Do not edit the spec or the todo files before that.
+6. After approval, write them. Change only the lines that this feature
+   needs.
+7. Check coverage: each acceptance criterion maps to at least one task,
+   and each ID in the slice map exists in a todo file.
 
 ## Slicing rules
 
-- Prefer thin end-to-end slices that each give a result the user can
-  check. Do not finish one whole layer before the next one starts.
-- Settle a shared contract (API shape, types, schema) in the first task.
-  The api and frontend scopes can then work in parallel.
-- Put the riskiest or least certain task early.
-- Give each task one scope (for example api, frontend, or design-system)
-  and one repo.
+- Name a slice for its result ("Buyer can withdraw from an order"), not
+  for a layer ("Backend").
+- Order slices so that the riskiest or least certain one comes early.
+- Mark each slice `uphill` when it still has unknowns, or `downhill`
+  when only execution is left. Name the unknown of an uphill slice.
+- Settle a shared contract (API shape, types, schema) in the first task
+  of a slice. The other scopes can then work in parallel.
+- Mark a nice-to-have task with `~`. Cut these first when time runs out.
+  Never mark a task `~` when an acceptance criterion depends on it.
 - Size a task to fit one focused session and one reviewable diff. Split
   a large task. Merge a task that has no check of its own.
-- Keep tests in the same task as the behaviour they cover. Do not add a
-  "write tests" task at the end.
+- Keep tests in the same task as the behaviour they cover.
 - Two tasks that edit the same files do not run in parallel.
 - Put each destructive or hard-to-reverse step (for example a column
   drop) in its own task, with its undo step.
 
-## Task format
+## Slice map format
+
+In the spec, when the project has todo files:
 
 ```markdown
-## Tasks
+## Slices
 
-Order: T1, then T2 and T3 in parallel, then T4.
+### 1. Buyer can withdraw from an order (downhill)
 
-### [ ] T1: Add ticket assignment endpoint
+Done when: AC1, AC2, AC3
 
-- Scope: api (`acme-api`)
-- Depends on: none
-- Covers: AC1, AC2, AC3
-- Size: M
-- Model tier: Sonnet
-- Touches: `app/Domains/Ticket/Actions/`, `routes/api.php`
-- Do: what to build, and the decisions already made.
-- Not included: what belongs to another task.
-- Check: `./vendor/bin/pest tests/Feature/Domains/Ticket`
-- Risk: only when there is a real one.
+- B-230 api: store the withdrawal, email both sides
+- FS-200 store: public form and confirmation (needs B-230)
+- ~ FA-73 admin: filter orders by withdrawal
+
+### 2. Refund follows the withdrawal (uphill: partial refunds)
+
+Done when: AC4
+
+- B-231 api: refund the full amount from the order page
 ```
+
+When the project has no todo files, use `T1`, `T2` as IDs, and write
+each task in the task format below under its slice.
+
+## Task format
+
+Use the style of the todo file. When it has none, use this one:
+
+```markdown
+- [ ] **B-230** Store the withdrawal and email both sides. What to
+      build, and the decisions already made. Covers AC1, AC2.
+      Check: `./vendor/bin/pest tests/Feature/Orders`. _Needs:_ none.
+```
+
+Add "Not included" or "Risk" only when there is something real to say.
 
 ## Rules
 
 - Write each task so that a session with no context can do it from the
-  task and the linked spec.
-- Use S, M, or L for size. Do not give hours, days, or story points
-  unless the user asks.
-- Choose the model tier from "Model Tiers and Effort for Delegated Work"
-  in the common rules.
+  task and the linked spec. Link the spec in the task.
+- Keep business rules in the spec. Refer to them by ID (`BR1`, `AC1`).
+  Do not copy them into the task.
 - Make the check a real command or a specific manual step. "Works
   correctly" is not a check.
-- Tick a task only after its check passes.
+- Do not give hours, days, or story points unless the user asks.
+- Tick a task only after its check passes. A slice is done when its
+  tasks are ticked, apart from cut `~` tasks, and its acceptance
+  criteria pass. Mark it `(done)` in the slice map.
+- When work shows that a slice is wrong, update the map and tell the
+  user.
 - Do not open sessions, spawn agents, or make issues from the list
   unless the user asks.
