@@ -5,20 +5,22 @@ description: Break an approved spec or a clearly defined change into slices that
 
 # Work Breakdown
 
-Turn an approved spec into slices and tasks. A **slice** is a part of the
-feature that a person can use or check when it is done. A **task** is the
-work for one session in one scope (for example api, frontend, or
-design-system) and one repo. Do not start the implementation in this
-skill.
+Turn an approved `## Planned` section of a spec into slices and tasks. A
+**slice** is a part of the feature that a person can use or check when it
+is done. A **task** is the work for one session in one scope (for example
+api, frontend, or design-system) and one repo. Do not start the
+implementation in this skill.
 
 ## Choose where the tasks go
 
 - **The project has todo files** (for example `docs/TODO_BACKEND.md`):
-  write the slice map in the spec, and the task details in the todo
-  files. Follow their existing format, sections, and ID series. Continue
-  from the highest ID in use, and never reuse or renumber an ID.
+  write the slice map in the `## Planned` section, and the task details
+  in the todo files. Follow their existing format, sections, and ID
+  series. Continue from the highest ID in use, and never reuse or
+  renumber an ID. When the tasks have no IDs, propose a short series for
+  the new tasks only.
 - **The project has no todo files:** write the tasks with checkboxes
-  under each slice in the spec. Do not add a todo file.
+  under each slice in the `## Planned` section. Do not add a todo file.
 
 Look for todo files in this repo and in a `docs/` directory that sibling
 repos share in their parent folder. When the session starts in a folder
@@ -27,16 +29,18 @@ specs and todo files inside those repos. Put each task in the todo file
 of the repo that does the work. When that repo has none, use the todo
 file that already tracks its work, or ask.
 
-Keep the done state in one place
-only. When the tasks are in todo files, the slice map has no checkboxes.
+Keep the done state in one place only. When the tasks are in todo files,
+the slice map has no checkboxes.
 
 ## Workflow
 
-1. Find the spec in the same places. When there is no spec and the
-   request is unclear, suggest `system-analysis` first. When the request
-   is already clear, write `docs/specs/<feature>.md` with a short goal
-   and plain-sentence acceptance criteria, and state your assumptions.
-2. When the spec is still a draft, or an open question blocks a task,
+1. Find the spec of the area in the same places
+   (`docs/specs/<area>.md`). When there is no spec and the request is
+   unclear, suggest `system-analysis` first. When the request is already
+   clear, write a short `## Planned` section with a goal and
+   plain-sentence acceptance criteria. Choose the file with the rules in
+   `system-analysis`, and state your assumptions.
+2. When the section is still a draft, or an open question blocks a task,
    tell the user before you continue.
 3. Read the code that the work touches, and the open tasks in the todo
    files. Name real paths. Reuse an open task that already covers the
@@ -63,28 +67,31 @@ only. When the tasks are in todo files, the slice map has no checkboxes.
 - Size a task to fit one focused session and one reviewable diff. Split
   a large task. Merge a task that has no check of its own.
 - Keep tests in the same task as the behaviour they cover.
+- Add a release task when the order of releases matters (for example the
+  api before the frontend). It covers no criterion. Its check is a check
+  on the live system.
 - Two tasks that edit the same files do not run in parallel.
 - Put each destructive or hard-to-reverse step (for example a column
   drop) in its own task, with its undo step.
 
 ## Slice map format
 
-In the spec, when the project has todo files:
+In the `## Planned` section, when the project has todo files:
 
 ```markdown
-## Slices
+### Slices
 
-### 1. Buyer can withdraw from an order (downhill)
+#### 1. Buyer can withdraw from an order (downhill)
 
-Done when: AC1, AC2, AC3
+Done when: ORDER-AC7, ORDER-AC8, ORDER-AC9
 
 - B-230 api: store the withdrawal, email both sides
 - FS-200 store: public form and confirmation (needs B-230)
 - ~ FA-73 admin: filter orders by withdrawal
 
-### 2. Refund follows the withdrawal (uphill: partial refunds)
+#### 2. Refund follows the withdrawal (uphill: partial refunds)
 
-Done when: AC4
+Done when: ORDER-AC10
 
 - B-231 api: refund the full amount from the order page
 ```
@@ -98,18 +105,35 @@ Use the style of the todo file. When it has none, use this one:
 
 ```markdown
 - [ ] **B-230** Store the withdrawal and email both sides. What to
-      build, and the decisions already made. Covers AC1, AC2.
+      build, and the decisions already made. Covers ORDER-AC7.
       Check: `./vendor/bin/pest tests/Feature/Orders`. _Needs:_ none.
 ```
 
 Add "Not included" or "Risk" only when there is something real to say.
 
+## Close the change
+
+Do this when all slices are done and the change is live. The user can
+also ask for it earlier.
+
+1. Compare the built behaviour with the `## Planned` section. Report each
+   difference.
+2. Move the rules, criteria, and contract into the main sections of the
+   spec, with the same IDs. Write what the code does now. Delete each
+   criterion that the change replaced.
+3. Move a decision that someone can question later to the project's
+   decisions log, when it has one.
+4. Show the user any cut `~` tasks that are still open. Ask whether to
+   keep or delete them.
+5. Delete the `## Planned` section with its slice map. Git keeps the
+   history.
+
 ## Rules
 
 - Write each task so that a session with no context can do it from the
   task and the linked spec. Link the spec in the task.
-- Keep business rules in the spec. Refer to them by ID (`BR1`, `AC1`).
-  Do not copy them into the task.
+- Keep business rules in the spec. Refer to them by ID (`ORDER-BR1`,
+  `ORDER-AC1`). Do not copy them into the task.
 - Make the check a real command or a specific manual step. "Works
   correctly" is not a check.
 - Do not give hours, days, or story points unless the user asks.

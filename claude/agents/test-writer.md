@@ -15,9 +15,10 @@ Repository+Criteria for filtering, permission-middleware authorization).
 Always write plain Pest tests. The source of intent is what changes.
 
 **Markdown spec: preferred when one exists for this area.** Look for
-`docs/specs/<feature>.md` in this repo or in a `docs/` directory that
+`docs/specs/<area>.md` (the area is usually the domain) in this repo or in a `docs/` directory that
 sibling repos share in their parent folder. Cover each acceptance
-criterion (`AC1`, `AC2`) that applies to the code under test. Report the
+criterion (`TICKET-AC1`) that applies to the code under test. Use a
+criterion in a `## Planned` section only when its code exists. Report the
 criteria that you did not cover, and why. When a spec and a `.feature`
 file disagree, stop and ask.
 

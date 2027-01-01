@@ -170,12 +170,14 @@ file. Otherwise you will clobber the project's own settings.
 
 ## Skills
 
-- **`system-analysis`** turns a request into a short Markdown spec at
-  `docs/specs/<feature>.md` in the consuming project, with plain-sentence
-  acceptance criteria. It stops for approval.
+- **`system-analysis`** writes a request into the Markdown spec of its
+  domain, `docs/specs/<area>.md` in the consuming project, as a
+  `## Planned` section with plain-sentence acceptance criteria. It stops
+  for approval.
 - **`work-breakdown`** splits the approved spec into slices that each give
   a finished result. It writes the tasks to the project's existing todo
-  files, or to the spec when there are none.
+  files, or to the spec when there are none. When the change is live, it
+  moves the planned text into the main spec.
 
 ## Updating this repo
 
