@@ -121,17 +121,25 @@ also ask for it earlier.
 2. Move the rules, criteria, and contract into the main sections of the
    spec, with the same IDs. Write what the code does now. Delete each
    criterion that the change replaced.
-3. Move a decision that someone can question later to the project's
-   decisions log, when it has one.
-4. Show the user any cut `~` tasks that are still open. Ask whether to
-   keep or delete them.
+3. Keep the reason for a decision that someone can question later. Move
+   it to the project's decisions log. When there is no log, write one
+   line under `## Design notes` in the spec. Drop the other reasons.
+4. Show the user every open `~` task of this change, started or not. Ask
+   whether to keep or delete each one.
 5. Delete the `## Planned` section with its slice map. Git keeps the
    history.
+6. Update each reference to the deleted section, for example in the todo
+   files. Keep or remove the finished tasks as the project usually does.
+7. Ask the user to approve a separate commit for the closing edit. Follow
+   the branch rules of the project.
 
 ## Rules
 
 - Write each task so that a session with no context can do it from the
   task and the linked spec. Link the spec in the task.
+- Include the facts that such a session cannot find quickly: how to run
+  what the check needs (for example a test API), and known traps in the
+  code that it changes.
 - Keep business rules in the spec. Refer to them by ID (`ORDER-BR1`,
   `ORDER-AC1`). Do not copy them into the task.
 - Make the check a real command or a specific manual step. "Works

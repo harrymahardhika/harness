@@ -98,6 +98,11 @@ What this area does, and for whom.
 Endpoints, data model, and permissions, or a link to the document that
 holds them.
 
+## Design notes
+
+- Why a choice was made, in one line, when the project has no decisions
+  log.
+
 ## Planned: Merge duplicate tickets
 
 Status: draft
@@ -153,7 +158,8 @@ Release order, backfill, and how to undo it.
 - Follow the architecture rules of the project. Do not design a layer
   that they forbid.
 - When an approved `## Planned` section changes, set it back to
-  `Status: draft`, and tell the user which criteria changed.
+  `Status: draft`, and tell the user which criteria changed. Keep it
+  approved when the user approves the exact change in the conversation.
 
 ## Convert a `.feature` file
 
