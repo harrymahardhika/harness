@@ -47,6 +47,8 @@ harness/
 ├── hooks/
 │   ├── settings.json          # PreToolUse hook wiring
 │   └── guard-destructive-bash.sh
+├── opencode/
+│   └── agents/                # opencode versions of the subagents
 ├── configs/
 │   ├── php/                   # pint.json, rector-base.php
 │   └── ts/                    # eslint.config.base.ts, prettier.config.base.ts, oxlint.config.base.json
@@ -159,6 +161,76 @@ ln -s ~/Code/harness/hooks/settings.json .claude/settings.json
 If it already has other settings, copy the `hooks.PreToolUse` array from
 `hooks/settings.json` into it by hand instead of symlinking the whole
 file. Otherwise you will clobber the project's own settings.
+
+## 4. Using the harness in opencode
+
+opencode does not expand `@imports`, and it skips `CLAUDE.md` in a
+directory that also has an `AGENTS.md`. List the files in its config
+instead. Checked with opencode 2.6.7.
+
+**Global, once per machine.** In `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+"instructions": ["~/Code/harness/claude/common/CLAUDE.md"]
+```
+
+Link the subagents. They are short files that point to
+`claude/agents/`, because opencode uses different frontmatter:
+
+```bash
+mkdir -p ~/.config/opencode/agents
+ln -s ~/Code/harness/opencode/agents/laravel-reviewer.md ~/.config/opencode/agents/
+ln -s ~/Code/harness/opencode/agents/test-writer.md ~/.config/opencode/agents/
+```
+
+**Per project.** In `opencode.json`, list only the stack files that the
+project needs. Add `CLAUDE.md` last when the project has both an
+`AGENTS.md` and a `CLAUDE.md` with rules of its own:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "~/Code/harness/claude/laravel/laravel-core.md",
+    "~/Code/harness/claude/laravel/laravel-domain.md",
+    "CLAUDE.md"
+  ]
+}
+```
+
+opencode ignores the `paths:` frontmatter, so a listed file always loads.
+
+**Skills** need no setup. opencode reads `.claude/skills` in the project
+and in its parent folders.
+
+**Destructive commands.** opencode does not run the Claude Code hook. Add
+`ask` rules to the global config. The last matching rule wins, so put
+`"*"` first and `deny` rules last:
+
+```jsonc
+"permission": {
+  "bash": {
+    "*": "allow",
+    "*rm -*r*f*": "ask",
+    "*rm -*f*r*": "ask",
+    "*rm *--recursive*": "ask",
+    "git *push*--force*": "ask",
+    "git *push* -f*": "ask",
+    "git *push* +*": "ask",
+    "git *reset*--hard*": "ask",
+    "git *commit*--amend*": "ask",
+    "git *clean* -*f*": "ask",
+    "*artisan *migrate:fresh*": "ask",
+    "*artisan *migrate:reset*": "ask",
+    "*artisan *db:wipe*": "ask",
+    "rm -rf / *": "deny"
+  }
+}
+```
+
+These rules do not read `APP_ENV`, so they also ask on a local database.
+The `--auto` flag approves every `ask` rule. Do not use it with these
+rules.
 
 ## Agents
 

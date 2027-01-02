@@ -76,6 +76,12 @@ and it matters because it changes how an edit here propagates:
 a template once by hand and then owns its copy, so an edit here does not
 propagate. Keep real project facts out of the templates.
 
+opencode uses the same rule files and skills, loaded through its own
+config (README §4). `opencode/agents/*.md` only point to
+`claude/agents/*.md`, so edit the rules there. When you change
+`hooks/guard-destructive-bash.sh`, update the opencode rules in README §4
+and tell the user to update their global opencode config.
+
 Because of (3), when editing `configs/php/rector-base.php` or
 `configs/ts/eslint.config.base.ts`, keep the header docblock/comment in
 each file showing the project-side import path
